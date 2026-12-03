@@ -14,18 +14,13 @@ jobs:
       - name: Rebuild folders
         run: |
           set -e
-          mkdir -p app/src/main/java/it/cnlogo/app app/src/main/res/drawable-nodpi app/src/main/res/mipmap-xxxhdpi
-          cp LogoService.java MainActivity.java app/src/main/java/it/cnlogo/app/
-          cp cn_logo.png app/src/main/res/drawable-nodpi/
-          cp ic_launcher.png app/src/main/res/mipmap-xxxhdpi/
-          cp AndroidManifest.xml app/src/main/
-          for f in build.gradle "build (1).gradle"; do
-            if [ -f "$f" ]; then
-              if grep -q namespace "$f"; then cp "$f" app/build.gradle; else cp "$f" ./build.gradle.tmp; fi
-            fi
-          done
-          [ -f build.gradle.tmp ] && mv build.gradle.tmp build.gradle
-          true
+          J=app/src/main/java/it/cnlogo/app
+          mkdir -p $J app/src/main/assets
+          cp -f Cfg.java BumpView.java LogoService.java MainActivity.java Shaders.java $J/
+          cp -f hd_atlas.png nm_atlas.png cnfont.ttf app/src/main/assets/
+          cp -f AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp -f app.gradle app/build.gradle
+          cp -f root.gradle build.gradle
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: CNLogo-apk, path: app/build/outputs/apk/debug/app-debug.apk }
